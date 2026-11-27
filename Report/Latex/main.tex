@@ -1,0 +1,902 @@
+% =====================================================================
+%  SmartPark: Smart Parking Management System
+%  UCS553 Enterprise Web Application — Mini Project Report
+%  Compile:  pdflatex main.tex  (run twice for the table of contents)
+%            or:  latexmk -pdf main.tex
+% =====================================================================
+\documentclass[12pt,a4paper]{report}
+
+% ---------------------------------------------------------------- packages
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{mathptmx}                 % Times-like body text
+\renewcommand{\ttdefault}{lmtt}       % clean monospace for code and identifiers
+\usepackage{tocloft}
+\setlength{\cftbeforechapskip}{6pt}
+\usepackage[scaled=0.9]{helvet}
+\usepackage[margin=1in]{geometry}
+\usepackage{graphicx}
+\usepackage{float}
+\usepackage{caption}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{array}
+\usepackage{longtable}
+\newcolumntype{Y}{>{\raggedright\arraybackslash}X}
+\usepackage{enumitem}
+\usepackage{xcolor}
+\usepackage{listings}
+\usepackage{titlesec}
+\usepackage{fancyhdr}
+\usepackage{setspace}
+\usepackage{tikz}
+\usetikzlibrary{shapes.multipart,shapes.geometric,arrows.meta,positioning,fit,calc,backgrounds}
+\usepackage[hidelinks]{hyperref}
+\usepackage{xurl}
+\emergencystretch=2em
+
+% ---------------------------------------------------------------- fill in these
+\newcommand{\projecttitle}{SmartPark: Smart Parking Management System}
+\newcommand{\guidename}{Dr. ABC, XYZ}          % <-- your guide's name
+\newcommand{\guidedesig}{Assistant Professor}
+\newcommand{\studentA}{1024030793 \quad Keerat Singh Brar}
+\newcommand{\studentB}{Roll Number \quad Student 2}   % <-- teammate 2
+\newcommand{\studentC}{Roll Number \quad Student 3}   % <-- teammate 3
+\newcommand{\submissiondate}{November 2026}
+
+% ---------------------------------------------------------------- look & feel
+\definecolor{brand}{HTML}{2563EB}
+\definecolor{codebg}{HTML}{F6F8FA}
+\definecolor{codekw}{HTML}{1D4ED8}
+\definecolor{codestr}{HTML}{047857}
+\definecolor{codecom}{HTML}{6B7280}
+\definecolor{boxfill}{HTML}{EFF6FF}
+\definecolor{greenfill}{HTML}{ECFDF5}
+\definecolor{amberfill}{HTML}{FFFBEB}
+
+\onehalfspacing
+\setlength{\parskip}{4pt}
+\captionsetup{font=small,labelfont=bf}
+
+\titleformat{\chapter}[display]{\normalfont\bfseries\Large}{\chaptertitlename\ \thechapter}{8pt}{\LARGE}
+\titlespacing*{\chapter}{0pt}{-20pt}{18pt}
+
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small SmartPark}
+\fancyhead[R]{\small UCS553 Mini Project Report}
+\fancyfoot[C]{\thepage}
+\fancypagestyle{plain}{\fancyhf{}\fancyfoot[C]{\thepage}\renewcommand{\headrulewidth}{0pt}}
+
+\lstdefinelanguage{JavaScriptX}{
+  keywords={const,let,var,function,return,if,else,async,await,export,import,from,new,throw,try,catch,default},
+  sensitive=true, comment=[l]{//}, morecomment=[s]{/*}{*/}, morestring=[b]", morestring=[b]', morestring=[b]`}
+\lstset{
+  basicstyle=\ttfamily\scriptsize, backgroundcolor=\color{codebg}, frame=single, rulecolor=\color{black!15},
+  keywordstyle=\color{codekw}\bfseries, stringstyle=\color{codestr}, commentstyle=\color{codecom}\itshape,
+  breaklines=true, columns=fullflexible, keepspaces=true, showstringspaces=false,
+  numbers=left, numberstyle=\tiny\color{codecom}, numbersep=6pt, xleftmargin=14pt, framexleftmargin=14pt,
+  captionpos=b, aboveskip=8pt, belowskip=8pt}
+\renewcommand{\lstlistingname}{Listing}
+
+% Screenshot helper: shows the image if it exists, otherwise a clearly marked placeholder box,
+% so the report always compiles while you add the remaining screenshots to images/.
+\newcommand{\shot}[3][0.95]{%
+  \begin{figure}[H]\centering
+  \IfFileExists{images/#2}{\fbox{\includegraphics[width=#1\textwidth]{images/#2}}}%
+  {\fcolorbox{orange}{amberfill}{\parbox[c][4.2cm][c]{0.86\textwidth}{\centering\small
+     \textbf{Screenshot to be added}\\[4pt]\texttt{images/#2}}}}%
+  \caption{#3}\label{fig:#2}\end{figure}}
+
+% UML helpers
+\tikzset{
+  umlclass/.style={rectangle split, rectangle split parts=3, draw, fill=white, font=\scriptsize,
+    text width=4.2cm, align=left, rectangle split part fill={boxfill,white,white}},
+  entity/.style={rectangle split, rectangle split parts=2, draw, fill=white, font=\scriptsize,
+    text width=3.4cm, align=left, rectangle split part fill={greenfill,white}},
+  layer/.style={draw, rounded corners=3pt, fill=boxfill, minimum height=0.9cm, align=center, font=\small},
+  comp/.style={draw, rounded corners=2pt, fill=white, minimum height=0.7cm, align=center, font=\scriptsize},
+  usecase/.style={ellipse, draw, fill=boxfill, minimum width=3.6cm, minimum height=0.75cm, font=\scriptsize, align=center},
+  flowstep/.style={draw, rounded corners=3pt, fill=boxfill, text width=4.6cm, align=center, font=\scriptsize, minimum height=0.75cm},
+  decision/.style={diamond, aspect=2.4, draw, fill=amberfill, text width=2.7cm, align=center, font=\scriptsize, inner sep=1pt},
+  term/.style={draw, rounded corners=8pt, fill=greenfill, text width=3.6cm, align=center, font=\scriptsize, minimum height=0.7cm},
+  arr/.style={-{Stealth[length=2.2mm]}, thick},
+  rel/.style={thick},
+  lbl/.style={font=\tiny, fill=white, inner sep=1pt}
+}
+\newcommand{\actor}[3]{% name, position, label
+  \begin{scope}[shift={#2}]
+    \draw[thick] (0,0.55) circle (0.17);
+    \draw[thick] (0,0.38) -- (0,-0.05) (-0.28,0.22) -- (0.28,0.22) (0,-0.05) -- (-0.22,-0.4) (0,-0.05) -- (0.22,-0.4);
+    \node[font=\scriptsize\bfseries, align=center] at (0,-0.68) {#3};
+    \coordinate (#1) at (0.3,0.2);
+    \coordinate (#1-l) at (-0.3,0.2);
+  \end{scope}}
+
+% =====================================================================
+\begin{document}
+
+% ---------------------------------------------------------------- cover page (follows the given format)
+\begin{titlepage}
+  \centering
+  {\fontsize{20}{26}\selectfont\bfseries UCS553: Enterprise Web Application\\Mini Project Report\par}
+  \vspace{0.9cm}
+  {\fontsize{18}{24}\selectfont\bfseries \projecttitle\par}
+  \vspace{1.0cm}
+  {\sffamily Under the Guidance of\par}
+  \vspace{0.6cm}
+  {\sffamily\bfseries \guidename\par}
+  {\sffamily \guidedesig\par}
+  {\sffamily Thapar Institute of Engineering and Technology\par}
+  \vspace{1.0cm}
+  \includegraphics[width=3.2cm]{images/thapar-logo.jpg}\par
+  \vspace{1.2cm}
+  \begin{flushleft}
+    {\sffamily\bfseries Submitted By :\par}
+    \vspace{0.4cm}
+    {\sffamily \studentA\\ \studentB\\ \studentC\par}
+  \end{flushleft}
+  \vspace{1.0cm}
+  {\sffamily\bfseries Computer Science and Engineering Department\\
+   Thapar Institute of Engineering and Technology, Patiala\par}
+  \vspace{0.7cm}
+  {\sffamily\small In Partial Fulfilment of the Requirements for the Degree of Bachelor\\
+   of Engineering in Computer Engineering\par}
+  \vspace{0.3cm}
+  {\sffamily\small at\par}
+  \vspace{0.3cm}
+  {\sffamily\small Thapar Institute of Engineering and Technology, Patiala\par}
+  \vfill
+  {\sffamily\bfseries \submissiondate\par}
+\end{titlepage}
+
+% ---------------------------------------------------------------- abstract
+\pagenumbering{roman}
+\chapter*{Abstract}
+\addcontentsline{toc}{chapter}{Abstract}
+
+\textbf{SmartPark} is a full-stack, role-based parking management system that automates how a
+multi-level parking facility admits vehicles, allocates slots, issues tickets, computes parking fees and
+records payments. It began as a course project built with Node.js, Express, MySQL and plain
+HTML/JavaScript, in which any visitor could call every API, operations ran as separate unguarded SQL
+queries, and slot occupancy could be toggled by hand. The system was re-engineered as an enterprise web
+application with a \textbf{Spring Boot 4 (Java 21)} REST backend, a \textbf{PostgreSQL} database whose
+schema is created and versioned automatically by \textbf{Flyway} on start-up, and a \textbf{React + Vite}
+single-page frontend.
+
+The application supports three roles. \emph{Customers} register their own vehicles and track where they
+are parked; \emph{gate operators} (approved by an administrator) pick a registered vehicle to issue a
+ticket, process exits and collect payments; and \emph{administrators} manage users, operator approvals,
+slots, staff, per-vehicle-type tariffs and an audit trail. When every slot of a vehicle's type is
+occupied, the vehicle is placed on a first-come, first-served \emph{priority waiting list}. Business
+rules such as ``one active ticket per vehicle'', ``one vehicle per slot'', ``a plate belongs to one
+customer forever'' and ``a phone number never changes'' are enforced both in the service layer and by
+database constraints and triggers. Security follows industry practice: BCrypt password hashing, stateless
+JWT authentication with server-side re-validation of every request, role-based authorisation, rate limiting,
+strict CORS, mass-assignment protection and a uniform, information-safe error format.
+
+\vspace{6pt}
+\noindent\textbf{Keywords:} Spring Boot, Spring Security, JWT, PostgreSQL, Flyway, JPA/Hibernate, React,
+REST API, parking management, concurrency control.
+
+% ---------------------------------------------------------------- contents
+\tableofcontents
+\listoffigures
+\listoftables
+\clearpage
+\pagenumbering{arabic}
+
+% =====================================================================
+\chapter{Introduction}
+
+\section{Introduction to the Project}
+Urban parking facilities such as malls, hospitals, campuses and offices handle hundreds of vehicles a
+day. Manual registers and ad-hoc spreadsheets make it hard to know which slots are free, how long a vehicle
+has stayed, and how much money was collected. SmartPark digitises the complete life cycle of a parking
+visit:
+
+\begin{enumerate}[nosep]
+  \item a customer registers an account and the vehicles they own;
+  \item at the gate, an operator selects the arriving registered vehicle; the system allocates a free slot of
+        the correct type (bike, car, SUV or truck) and issues a numbered ticket, or places the vehicle on a
+        waiting list if the facility is full for that type;
+  \item on exit, the system calculates the fee from the configured hourly tariff, records the payment and
+        frees the slot;
+  \item administrators monitor occupancy and revenue on a live dashboard and manage the facility.
+\end{enumerate}
+
+The project is a web application with a clear separation between a REST API (backend) and a browser client
+(frontend). Its backend structure and security model mirror the conventions of the MediSynth hospital
+management backend developed earlier in the course: layered packages (\texttt{controller},
+\texttt{service}, \texttt{repo}, \texttt{model}, \texttt{DTO}, \texttt{config}, \texttt{exception},
+\texttt{validation}), Flyway migrations and stateless JWT security.
+
+\section{Problem Statement}
+The original version of the project (Node.js + MySQL) exposed several problems that are typical of
+small systems moving towards production use:
+
+\begin{itemize}[nosep]
+  \item \textbf{No authentication or authorisation} --- any visitor could create, edit or delete users,
+        vehicles and staff, or read every payment.
+  \item \textbf{No transactions} --- vehicle entry ran four to six independent SQL statements. A failure part-way
+        through left a slot marked occupied with no ticket, or a ticket with no payment.
+  \item \textbf{Race conditions} --- two simultaneous entries could be assigned the same ``first free'' slot.
+  \item \textbf{Inconsistent state} --- staff could flip any slot between free and occupied by clicking it,
+        independently of tickets.
+  \item \textbf{Data loss on delete} --- \texttt{ON DELETE CASCADE} meant deleting a user silently erased the
+        user's vehicles, tickets and payments.
+  \item \textbf{Rigid billing} --- a single hard-coded rate of Rs.\,50/hour regardless of vehicle type.
+  \item \textbf{Returning vehicles failed} --- the plate number was the primary key of the vehicle row that also
+        stored arrival and exit times, so a car could not park a second time.
+\end{itemize}
+
+The goal was to redesign the system so that it is \emph{secure}, \emph{consistent under concurrent use}
+and \emph{maintainable}, while keeping the familiar user interface.
+
+\section{Objectives of the Project}
+\begin{enumerate}[nosep]
+  \item Build a layered Spring Boot REST API backed by PostgreSQL, with the schema created automatically at
+        start-up by versioned Flyway migrations.
+  \item Implement secure, role-based access for Customers, Operators and Administrators using BCrypt and JWT,
+        including an approval workflow for operator accounts and a one-time bootstrap for the first admin.
+  \item Make vehicle entry and exit atomic and safe under concurrency (no double allocation of a slot, no
+        double ticket for a vehicle) by combining transactions, row locks and database constraints.
+  \item Let gate operators \emph{select} customer-registered vehicles instead of typing details, and add a
+        first-come, first-served priority waiting list when a vehicle type is full.
+  \item Support per-vehicle-type tariffs, automatic fee calculation and payment recording.
+  \item Provide a responsive React interface with role-specific dashboards, live availability and clear
+        validation and error messages.
+  \item Record sensitive actions in an append-only audit log, and verify behaviour with automated tests.
+\end{enumerate}
+
+\section{Scope of the Project}
+\textbf{In scope:} a single parking facility with any number of zones and slots; four vehicle types;
+customer self-service; gate entry, waiting list, exit and payment (cash, card or UPI recorded by the
+operator); administration of users, operator approvals, slots, staff roster and tariffs; dashboards; audit
+logging; and an automated test suite.
+
+\noindent\textbf{Out of scope (future work):} online payment gateway integration, ANPR (automatic number
+plate recognition) cameras, pre-booking of slots, multi-facility support, SMS/e-mail notifications and a
+native mobile application.
+
+% =====================================================================
+\chapter{System Design}
+
+\section{System Architecture}
+SmartPark follows a three-tier, client--server architecture (Figure~\ref{fig:arch}). The React single-page
+application runs in the browser and communicates with the backend exclusively through a JSON REST API over
+HTTP. Every protected request carries a JWT bearer token. Inside the Spring Boot application, requests pass
+through the Spring Security filter chain (rate limiter, then JWT filter) before reaching controllers, which
+delegate to transactional services. Services use Spring Data JPA repositories to access PostgreSQL.
+Flyway owns the database schema, while Hibernate only validates it.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[node distance=0.45cm]
+  \node[layer, minimum width=13cm, fill=greenfill] (ui) {\textbf{Presentation tier} --- React 19 + Vite SPA (browser)\\[-1pt]
+     \scriptsize Pages: Login/Register \textbullet{} Dashboard \textbullet{} Entry/Exit \textbullet{} Slots \textbullet{} Tickets \textbullet{} Admin \textbullet{} My Parking};
+  \node[below=0.55cm of ui, font=\scriptsize] (http) {HTTPS / JSON \quad \texttt{Authorization: Bearer <JWT>}};
+  \draw[arr,<->] (ui.south) -- (http.north);
+  \node[layer, below=0.35cm of http, minimum width=13cm, minimum height=4.45cm, fill=boxfill] (app) {};
+  \node[anchor=north, font=\small\bfseries] at (app.north) {Application tier --- Spring Boot 4 (Java 21)};
+  \node[comp, minimum width=12cm, below=0.55cm of app.north] (sec) {\textbf{Spring Security filter chain}: CORS $\rightarrow$ RateLimitFilter $\rightarrow$ JWTFilter $\rightarrow$ role rules (401 / 403 handlers)};
+  \node[comp, minimum width=12cm, below=0.3cm of sec] (ctl) {\textbf{Controllers}: Authorization \textbullet{} Parking \textbullet{} Customer \textbullet{} Admin \textbullet{} Public \textbullet{} Health};
+  \node[comp, minimum width=12cm, below=0.3cm of ctl] (svc) {\textbf{Services} (@Transactional): Parking \textbullet{} Slot \textbullet{} Customer \textbullet{} Registration \textbullet{} Tariff \textbullet{} Staff \textbullet{} Audit \textbullet{} Jwt};
+  \node[comp, minimum width=12cm, below=0.3cm of svc] (rep) {\textbf{Repositories} (Spring Data JPA / Hibernate) \quad + \quad GlobalExceptionHandler};
+  \draw[arr] (sec) -- (ctl); \draw[arr] (ctl) -- (svc); \draw[arr] (svc) -- (rep);
+  \node[layer, below=0.75cm of app, minimum width=13cm, fill=amberfill] (db) {\textbf{Data tier} --- PostgreSQL 16 \\[-1pt]
+     \scriptsize 12 tables \textbullet{} partial unique indexes \textbullet{} CHECK constraints \textbullet{} triggers \textbullet{} schema versioned by Flyway (V1--V3)};
+  \draw[arr,<->] (app.south) -- node[right, font=\scriptsize]{JDBC (HikariCP pool)} (db.north);
+\end{tikzpicture}
+\caption{Three-tier architecture of SmartPark}
+\label{fig:arch}
+\end{figure}
+
+\section{Use Case Diagram}
+Figure~\ref{fig:usecase} shows the main use cases of each actor. Administrators inherit every operator
+capability. Unauthenticated visitors can view live availability, register, sign in and check the status of an
+operator application.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}
+  \draw[rounded corners=6pt, thick, fill=black!2] (-3.2,-6.9) rectangle (6.7,4.3);
+  \node[font=\small\bfseries] at (1.75,4.0) {SmartPark System};
+  % use cases
+  \node[usecase] (u1) at (1.75,3.3) {Register / Sign in};
+  \node[usecase] (u2) at (1.75,2.4) {View live availability};
+  \node[usecase] (u3) at (1.75,1.5) {Register own vehicle};
+  \node[usecase] (u4) at (1.75,0.6) {View parking history \& payments};
+  \node[usecase] (u5) at (1.75,-0.4) {Issue ticket (select vehicle)};
+  \node[usecase] (u6) at (1.75,-1.3) {Manage priority waiting list};
+  \node[usecase] (u7) at (1.75,-2.2) {Process exit \& record payment};
+  \node[usecase] (u8) at (1.75,-3.1) {View dashboard, slots, tickets};
+  \node[usecase] (u9) at (1.75,-4.1) {Approve / reject operators};
+  \node[usecase] (u10) at (1.75,-5.0) {Manage users, slots, staff, tariffs};
+  \node[usecase] (u11) at (1.75,-5.9) {View audit log};
+  \actor{cust}{(-5.0,1.9)}{Customer}
+  \actor{op}{(-5.0,-1.6)}{Gate\\Operator}
+  \actor{adm}{(-5.0,-5.0)}{Admin}
+  \actor{vis}{(8.6,2.85)}{Visitor}
+  \foreach \u in {u1,u2,u3,u4} \draw (cust) -- (\u.west);
+  \foreach \u in {u1,u5,u6,u7,u8} \draw (op) -- (\u.west);
+  \foreach \u in {u9,u10,u11} \draw (adm) -- (\u.west);
+  \foreach \u in {u1,u2} \draw (vis-l) -- (\u.east);
+  \draw[-{Triangle[open,length=3mm]}, thick] (-5.0,-4.25) -- node[left,font=\tiny]{inherits} (-5.0,-2.75);
+\end{tikzpicture}
+\caption{Use case diagram}
+\label{fig:usecase}
+\end{figure}
+
+\section{Class Diagram}
+The domain model is implemented as JPA entities in the \texttt{model} package. Figure~\ref{fig:class} shows
+the principal entities, their key attributes and associations (getters/setters are generated by Lombok and
+omitted). Enumerations such as \texttt{Role}, \texttt{VehicleType}, \texttt{SlotStatus},
+\texttt{SessionStatus}, \texttt{QueueStatus}, \texttt{PaymentMethod} and \texttt{AccountStatus} are stored
+as strings and guarded by \texttt{CHECK} constraints.
+
+\begin{figure}[H]
+\centering
+\resizebox{\textwidth}{!}{%
+\begin{tikzpicture}[node distance=1.1cm and 1.0cm]
+  \node[umlclass] (users) {\textbf{Users}
+    \nodepart{second} id : Long\\ name, email : String\\ phone : String \{immutable\}\\ passwordHash : String\\ grantedRole : Role\\ accountStatus : AccountStatus
+    \nodepart{third} onCreate() / onUpdate()};
+  \node[umlclass, right=of users] (veh) {\textbf{Vehicle}
+    \nodepart{second} id : Long\\ plateNumber : String \{unique\}\\ model : String\\ vehicleType : VehicleType\\ owner : Users\\ ownerName, ownerPhone
+    \nodepart{third} onCreate() / onUpdate()};
+  \node[umlclass, right=of veh] (slot) {\textbf{ParkingSlot}
+    \nodepart{second} id : Long\\ code : String \{unique\}\\ zone : String\\ slotType : VehicleType\\ status : SlotStatus\\ staff : StaffMember
+    \nodepart{third} onCreate() / onUpdate()};
+  \node[umlclass, below=of veh] (sess) {\textbf{ParkingSession}
+    \nodepart{second} id : Long\\ ticketNumber : String\\ vehicle : Vehicle\\ slot : ParkingSlot\\ entryTime, exitTime : Instant\\ status : SessionStatus
+    \nodepart{third} enteredBy, exitedBy : Long};
+  \node[umlclass, below=of sess] (pay) {\textbf{Payment}
+    \nodepart{second} id : Long\\ session : ParkingSession\\ amount, hourlyRate : BigDecimal\\ billedHours : Integer\\ method : PaymentMethod\\ status : PaymentStatus
+    \nodepart{third} paidAt : Instant};
+  \node[umlclass, below=of users] (queue) {\textbf{ParkingQueueEntry}
+    \nodepart{second} id : Long\\ vehicle : Vehicle\\ vehicleType : VehicleType\\ status : QueueStatus\\ requestedAt : Instant\\ sessionId : Long
+    \nodepart{third} resolvedAt, resolvedBy};
+  \node[umlclass, below=of slot] (staff) {\textbf{StaffMember}
+    \nodepart{second} id : Long\\ name : String\\ position : StaffPosition\\ phone : String\\ active : boolean
+    \nodepart{third} onCreate() / onUpdate()};
+  \node[umlclass, below=of staff] (tariff) {\textbf{Tariff}
+    \nodepart{second} vehicleType : VehicleType \{PK\}\\ hourlyRate : BigDecimal\\ updatedAt : Instant\\ updatedBy : Long
+    \nodepart{third} ~};
+  \node[umlclass, below=of queue] (op) {\textbf{OperatorProfile}
+    \nodepart{second} id : Long\\ user : Users\\ employeeId : String\\ shift : Shift
+    \nodepart{third} ~};
+  \draw[rel] (users) -- node[lbl, pos=0.18]{1} node[lbl, pos=0.82]{0..*} node[lbl,above=2pt]{owns} (veh);
+  \draw[rel] (veh) -- node[lbl, pos=0.2]{1} node[lbl, pos=0.8]{0..*} (sess);
+  \draw[rel] (slot.south west) -- node[lbl, pos=0.15]{1} node[lbl, pos=0.85]{0..*} (sess.north east);
+  \draw[rel] (sess) -- node[lbl, pos=0.2]{1} node[lbl, pos=0.8]{0..1} (pay);
+  \draw[rel] (veh.south west) -- node[lbl, pos=0.15]{1} node[lbl, pos=0.85]{0..*} node[lbl,sloped,above=2pt]{waits in} (queue.north east);
+  \draw[rel] (staff) -- node[lbl, pos=0.2]{0..1} node[lbl, pos=0.8]{0..*} node[lbl,right=2pt]{assigned} (slot);
+  \draw[rel,dashed] (op.west) to[bend left=35] node[lbl,pos=0.5]{1 : 1} (users.west);
+  \draw[rel,dashed] (tariff.west) -- node[lbl]{rate per type} (pay.east);
+\end{tikzpicture}}
+\caption{Class diagram of the main domain entities}
+\label{fig:class}
+\end{figure}
+
+\noindent Other important classes include \texttt{UserPrincipal} (implements Spring Security's
+\texttt{UserDetails}), \texttt{RegistrationRequest} (operator approval workflow), \texttt{AuditLog} and
+\texttt{BootstrapState} (one-time first-admin creation).
+
+\section{Activity Diagram}
+The most important workflow is vehicle entry, because it must decide between issuing a ticket and adding
+the vehicle to the waiting list while several gates may act at the same moment. Figure~\ref{fig:activity}
+shows the logic implemented in \texttt{ParkingService.enter()}. The whole flow runs in one database
+transaction that holds a per-vehicle-type row lock.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[node distance=0.42cm]
+  \node[term] (s) {Operator selects a registered vehicle};
+  \node[flowstep, below=of s] (lock) {Load vehicle; lock tariff row of its type (per-type mutex)};
+  \node[decision, below=of lock] (parked) {Is the vehicle already parked?};
+  \node[term, right=1.2cm of parked, fill=red!8] (e1) {409 --- vehicle already\\parked};
+  \node[decision, below=0.5cm of parked] (wait) {Others of this type waiting ahead?};
+  \node[decision, right=1.1cm of wait] (inq) {Vehicle already on the list?};
+  \node[term, right=0.9cm of inq, fill=amberfill] (q1) {Add to waiting list (202 QUEUED)};
+  \node[term, below=0.45cm of inq, fill=red!8] (e2) {409 --- not its turn};
+  \node[decision, below=0.6cm of wait] (free) {Free slot of this type? (SELECT \dots{} FOR UPDATE SKIP LOCKED)};
+  \node[term, right=1.2cm of free, fill=amberfill] (q2) {Add to waiting list (202 QUEUED)};
+  \node[flowstep, below=0.55cm of free] (alloc) {Mark slot OCCUPIED; create session with ticket number TKT-n; mark queue entry ADMITTED (if any)};
+  \node[flowstep, below=of alloc] (audit) {Write audit log entry; commit};
+  \node[term, below=of audit] (end) {201 PARKED --- ticket shown};
+  \draw[arr] (s) -- (lock); \draw[arr] (lock) -- (parked);
+  \draw[arr] (parked) -- node[lbl,above]{yes} (e1);
+  \draw[arr] (parked) -- node[lbl,right]{no} (wait);
+  \draw[arr] (wait) -- node[lbl,above]{yes} (inq);
+  \draw[arr] (inq) -- node[lbl,above]{no} (q1);
+  \draw[arr] (inq) -- node[lbl,right]{yes, not \#1} (e2);
+  \draw[arr] (wait) -- node[lbl,right]{no / it is \#1} (free);
+  \draw[arr] (free) -- node[lbl,above]{no} (q2);
+  \draw[arr] (free) -- node[lbl,right]{yes} (alloc);
+  \draw[arr] (alloc) -- (audit); \draw[arr] (audit) -- (end);
+\end{tikzpicture}
+\caption{Activity diagram: vehicle entry with priority waiting list}
+\label{fig:activity}
+\end{figure}
+
+\section{Database Design / ER Diagram}
+The database contains twelve tables (Table~\ref{tab:tables}). Figure~\ref{fig:er} shows the entities that
+model the parking domain and their relationships. Integrity is enforced in the database itself, not only in
+Java code:
+
+{\sloppy
+\begin{itemize}[nosep]
+  \item \textbf{Partial unique indexes} \texttt{uq\_session\_active\_vehicle} and \texttt{uq\_session\_active\_slot}
+        allow at most one \texttt{ACTIVE} session per vehicle and per slot.
+  \item \texttt{uq\_queue\_waiting\_vehicle} lets a vehicle wait only once at a time, and
+        \texttt{uq\_payment\_session} allows exactly one payment per visit.
+  \item \textbf{CHECK constraints} validate every enumerated column, non-negative amounts, the exit time not being
+        before the entry time, and the consistency of a session's or queue entry's status with its timestamps.
+  \item \textbf{Triggers} make a user's phone number, and a registered vehicle's plate, owner and type, permanent.
+  \item No \texttt{ON DELETE CASCADE}: history is never deleted as a side effect.
+\end{itemize}
+\par}
+
+\begin{figure}[H]
+\centering
+\resizebox{\textwidth}{!}{%
+\begin{tikzpicture}[node distance=1.0cm and 1.3cm]
+  \node[entity] (u) {\textbf{users}\nodepart{second}\underline{id} PK\\ email UNIQUE\\ phone (immutable)\\ password\_hash\\ granted\_role\\ account\_status};
+  \node[entity, right=of u] (v) {\textbf{vehicles}\nodepart{second}\underline{id} PK\\ plate\_number UNIQUE\\ vehicle\_type\\ model\\ owner\_user\_id FK\\ owner\_name, owner\_phone};
+  \node[entity, right=of v] (s) {\textbf{parking\_slots}\nodepart{second}\underline{id} PK\\ code UNIQUE\\ zone, slot\_type\\ status\\ staff\_id FK};
+  \node[entity, below=of v] (ps) {\textbf{parking\_sessions}\nodepart{second}\underline{id} PK\\ ticket\_number UNIQUE\\ vehicle\_id FK\\ slot\_id FK\\ entry\_time, exit\_time\\ status, entered\_by, exited\_by};
+  \node[entity, below=of ps] (p) {\textbf{payments}\nodepart{second}\underline{id} PK\\ session\_id FK UNIQUE\\ amount, billed\_hours\\ hourly\_rate, method\\ status, paid\_at};
+  \node[entity, below=of u] (q) {\textbf{parking\_queue}\nodepart{second}\underline{id} PK\\ vehicle\_id FK\\ vehicle\_type, status\\ requested\_at\\ session\_id FK};
+  \node[entity, below=of s] (st) {\textbf{staff\_members}\nodepart{second}\underline{id} PK\\ name, position\\ phone, active};
+  \node[entity, below=of st] (t) {\textbf{tariffs}\nodepart{second}\underline{vehicle\_type} PK\\ hourly\_rate\\ updated\_at, updated\_by};
+  \node[entity, below=of q] (op) {\textbf{operator\_profiles}\nodepart{second}\underline{id} PK\\ user\_id FK UNIQUE\\ employee\_id UNIQUE\\ shift};
+  \draw[rel] (u) -- node[lbl,pos=0.15]{1} node[lbl,pos=0.85]{N} node[lbl,above=3pt]{owns} (v);
+  \draw[rel] (v) -- node[lbl,pos=0.2]{1} node[lbl,pos=0.8]{N} node[lbl,right=3pt]{has visits} (ps);
+  \draw[rel] (s.south west) -- node[lbl,pos=0.15]{1} node[lbl,pos=0.85]{N} (ps.north east);
+  \draw[rel] (ps) -- node[lbl,pos=0.2]{1} node[lbl,pos=0.8]{0..1} node[lbl,right=3pt]{paid by} (p);
+  \draw[rel] (v.south west) -- node[lbl,pos=0.15]{1} node[lbl,pos=0.85]{N} node[lbl,sloped,above=2pt]{queues} (q.north east);
+  \draw[rel] (st) -- node[lbl,pos=0.2]{1} node[lbl,pos=0.8]{N} node[lbl,right=3pt]{assigned} (s);
+  \draw[rel] (op.west) to[bend left=40] node[lbl]{1 : 1} (u.west);
+\end{tikzpicture}}
+\caption{ER diagram of the parking domain (simplified)}
+\label{fig:er}
+\end{figure}
+
+\begin{table}[H]
+\centering\small
+\begin{tabularx}{\textwidth}{>{\ttfamily}l Y}
+\toprule
+\textrm{\textbf{Table}} & \textbf{Purpose} \\
+\midrule
+users & Accounts of customers, operators and admins (BCrypt hash, role, status) \\
+registration\_requests & Operator applications awaiting admin approval (SHA-256 of the status reference) \\
+operator\_profiles & Employee ID and shift of operator applicants \\
+vehicles & Customer-registered vehicles; plate unique and permanent \\
+parking\_slots & Slot inventory: code, zone, vehicle type, status, assigned staff \\
+parking\_sessions & One row per visit (the ticket): entry/exit time, slot, status \\
+payments & One payment per completed visit: hours, rate, amount, method \\
+parking\_queue & Priority waiting list per vehicle type \\
+tariffs & Hourly rate per vehicle type \\
+staff\_members & Facility staff roster \\
+audit\_logs & Append-only log of sensitive actions \\
+bootstrap\_state & Single row that makes first-admin creation one-time \\
+\bottomrule
+\end{tabularx}
+\caption{Database tables}
+\label{tab:tables}
+\end{table}
+
+\section{Module Description}
+\begin{description}[style=nextline, leftmargin=0.6cm, itemsep=3pt]
+  \item[Authentication \& Registration] Customer self-registration (active immediately); operator
+        registration with admin approval and a secret status reference; login issuing a JWT; one-time
+        bootstrap of the first administrator protected by a server-side secret.
+  \item[Gate Operations] Searchable picker of customer-registered vehicles that are not parked; automatic
+        or manual slot selection; ticket issue; fee quote; exit with payment; printable receipt.
+  \item[Priority Waiting List] First-come, first-served queue per vehicle type; only the first vehicle in
+        line can be admitted; newcomers queue behind waiting vehicles; removal of vehicles that left.
+  \item[Slot Management] Live slot map by zone; admin creation, editing, out-of-service toggling and
+        deletion (only for slots without history).
+  \item[Customer Self-Service] Register vehicles (bound permanently), view current ticket, waiting position,
+        visit history with payments, and edit display name.
+  \item[Administration] User list with suspend/activate, operator request review, staff roster, tariff
+        management, and audit log viewer.
+  \item[Dashboard \& Reporting] Total, available, occupied and out-of-service slots, vehicles inside, waiting
+        count, revenue today and in total, and recent activity, refreshed every 15 seconds.
+\end{description}
+
+% =====================================================================
+\chapter{Implementation}
+
+\section{Technologies and Tools Used}
+\begin{table}[H]
+\centering\small
+\begin{tabularx}{\textwidth}{l Y}
+\toprule
+\textbf{Layer} & \textbf{Technology} \\
+\midrule
+Language & Java 21 (backend), JavaScript ES2022 + JSX (frontend) \\
+Backend framework & Spring Boot 4.1 (Spring Web MVC, Spring Data JPA, Spring Security, Bean Validation) \\
+Persistence & Hibernate ORM, PostgreSQL 16, HikariCP connection pool \\
+Schema migration & Flyway (V1 schema, V2 seed data, V3 waiting list and identity rules) \\
+Security & BCrypt (strength 12), JJWT 0.12 (HS256 JSON Web Tokens) \\
+Boilerplate reduction & Lombok (\texttt{@Getter}, \texttt{@Setter}, \texttt{@NoArgsConstructor}) \\
+Frontend & React 19, React Router 7, Vite 7, Fetch API, CSS (no UI framework) \\
+Testing & JUnit 5, Spring Boot Test, MockMvc, AssertJ, Spring Security Test \\
+Build \& tools & Maven (wrapper), npm, Docker Compose (optional PostgreSQL), Git, IntelliJ IDEA / VS Code \\
+\bottomrule
+\end{tabularx}
+\caption{Technologies and tools}
+\end{table}
+
+\section{Project Structure / Package Structure}
+\begin{lstlisting}[language={}, numbers=none, caption={Repository layout}]
+smartpark/
+|-- backend/                              Spring Boot API
+|   |-- pom.xml, mvnw, .env.example, docker-compose.yml
+|   `-- src/main/java/com/personal/smartpark/
+|       |-- SmartParkApplication.java     entry point
+|       |-- config/      SecurityConfig, JWTFilter, RateLimitFilter, 401/403 handlers
+|       |-- controller/  Authorization, Parking, Customer, Admin, Public, Health
+|       |-- service/     ParkingService, SlotService, CustomerService, UserService,
+|       |                RegistrationService, TariffService, StaffService, AuditService,
+|       |                JwtService, RateLimiter, FeeCalculator, ...
+|       |-- repo/        Spring Data repositories (one per entity)
+|       |-- model/       JPA entities + enums
+|       |-- DTO/         request / response records
+|       |-- exception/   ApiException, GlobalExceptionHandler
+|       `-- validation/  @StrongPassword
+|   `-- src/main/resources/
+|       |-- application.properties
+|       `-- db/migration/  V1__initial_schema.sql, V2__seed_facility.sql,
+|                          V3__vehicle_queue_and_immutable_identity.sql
+`-- frontend/                             React + Vite SPA
+    `-- src/
+        |-- api/         client.js (fetch wrapper), services.js (one function per endpoint)
+        |-- auth/        AuthContext, RequireRole (route guard)
+        |-- components/  Layout, Modal, Toast, ui (Field, Badge, Pagination, ...)
+        |-- hooks/       useApi (loading + polling), useDebounced
+        `-- pages/       auth/, staff/, admin/, customer/
+\end{lstlisting}
+
+\section{Description of Classes and Interfaces}
+\begin{longtable}{>{\ttfamily\small}p{4.4cm} >{\small}p{10.4cm}}
+\toprule
+\textrm{\textbf{Class / Interface}} & \textbf{Responsibility} \\
+\midrule
+\endhead
+SecurityConfig & Builds the stateless security filter chain, URL-to-role rules, CORS policy and BCrypt encoder. \\
+JWTFilter & Reads the bearer token, verifies it with \texttt{JwtService}, reloads the user from the database and sets the security context (the role claim is never trusted). \\
+RateLimitFilter / RateLimiter & Sliding-window limit per client address for login, registration, status check, bootstrap and public endpoints (HTTP 429). \\
+JwtService & Issues and verifies HS256 tokens (issuer, expiry, minimum 256-bit key). \\
+UserService & Registration routing (customer vs.\ operator), login with timing-safe failure handling. \\
+RegistrationService & Operator application, secret reference, admin approve/reject with row locks. \\
+ParkingService & Entry, waiting list, admit, exit, fee quote, dashboard, vehicle picker. \\
+SlotService & Slot listing with current vehicle; admin create, update, status change, delete. \\
+CustomerService & Customer profile, vehicle registration/removal, history (all scoped to the caller). \\
+TariffService / FeeCalculator & Hourly rates per type; pure billing rule (every started hour, minimum one). \\
+AuditService & Records sensitive actions in the caller's transaction or in its own (failed attempts). \\
+GlobalExceptionHandler & Converts every exception into the uniform \texttt{ApiError} JSON body. \\
+\textit{Repositories} (interfaces) & \texttt{ParkingSlotRepo}, \texttt{ParkingSessionRepo}, \texttt{VehicleRepo}, \texttt{ParkingQueueRepo}, \texttt{PaymentRepo}, \dots{} extend \texttt{JpaRepository}; custom JPQL/native queries and pessimistic locks. \\
+UserPrincipal & Implements \texttt{UserDetails}; only \texttt{ACTIVE} accounts are enabled. \\
+\textit{DTO records} & Immutable request/response types (e.g.\ \texttt{VehicleEntryRequest}, \texttt{EntryResponse}, \texttt{SessionResponse}); entities are never bound to request bodies. \\
+\bottomrule
+\caption{Main backend classes and interfaces}
+\end{longtable}
+
+\section{Implementation of Major Modules}
+
+\subsection*{3.4.1 Authentication and Authorisation}
+Passwords are hashed with BCrypt and must contain 10--72 bytes with at least one letter and one digit
+(custom \texttt{@StrongPassword} constraint). On login the server checks the password and the account
+status, then issues a JWT whose subject is the user id. For every request, \texttt{JWTFilter} reloads the user
+from the database, so a suspended user loses access immediately even with an unexpired token. URL rules in
+\texttt{SecurityConfig} restrict \texttt{/api/admin/**} to ADMIN, \texttt{/api/parking/**} to OPERATOR or ADMIN,
+and \texttt{/api/customers/me/**} to CUSTOMER.
+
+\subsection*{3.4.2 Vehicle Entry, Slot Allocation and Waiting List}
+The operator selects a vehicle from \texttt{GET /api/parking/vehicles/selectable}, which returns only
+customer-registered vehicles that are not parked. \texttt{POST /api/parking/entry} runs the flow of
+Figure~\ref{fig:activity}. Locking the tariff row of the vehicle's type serialises decisions for that type, so
+two gates can never both take the last slot or jump the queue. The free slot is chosen with
+\texttt{SELECT \dots{} FOR UPDATE SKIP LOCKED}, and the partial unique indexes act as a final safety net.
+
+\subsection*{3.4.3 Exit and Billing}
+\texttt{POST /api/parking/exit} locks the active session of the plate, computes
+$\textit{hours} = \max(1, \lceil \textit{duration} / 60\,\mathrm{min} \rceil)$ and
+$\textit{amount} = \textit{hours} \times \textit{rate}_{\textit{type}}$, records the payment, closes the
+session and frees the slot, all in one transaction. A fee quote endpoint shows the expected amount before
+the operator confirms.
+
+\subsection*{3.4.4 Frontend}
+The React application uses an \texttt{AuthContext} for the signed-in user, a \texttt{RequireRole} route guard
+for role-specific screens, and a small \texttt{useApi} hook for loading, error and polling state. All server
+errors arrive as \texttt{\{code, message, fieldErrors\}} and are shown next to the relevant form field or as a
+banner. Live screens (dashboard, slot map, gate) refresh every 15 seconds.
+
+\section{Exception Handling}
+All business-rule violations are thrown as \texttt{ApiException} with an HTTP status, a stable machine-readable
+code and a human-readable message. \texttt{GlobalExceptionHandler} (a \texttt{@RestControllerAdvice})
+converts them, as well as validation failures, malformed JSON, constraint violations and unexpected errors,
+into one JSON shape. Stack traces, SQL and constraint names are never sent to the client. Database
+constraint violations are translated into friendly codes, so even a race that slips past the service checks
+produces a clean \texttt{409} response.
+
+\begin{table}[H]
+\centering\small
+\begin{tabularx}{\textwidth}{l l Y}
+\toprule
+\textbf{HTTP} & \textbf{Code} & \textbf{Situation} \\
+\midrule
+400 & VALIDATION\_FAILED & Invalid input; \texttt{fieldErrors} lists each field \\
+401 & INVALID\_CREDENTIALS / UNAUTHENTICATED & Wrong password; missing, expired or tampered token \\
+403 & FORBIDDEN / ACCOUNT\_PENDING\_APPROVAL & Wrong role; operator not yet approved \\
+404 & ACTIVE\_SESSION\_NOT\_FOUND & Exit requested for a vehicle that is not parked \\
+409 & VEHICLE\_ALREADY\_PARKED & Second ticket for the same vehicle \\
+409 & NOT\_YOUR\_TURN & A waiting vehicle tries to skip ahead of earlier vehicles \\
+409 & PLATE\_ALREADY\_REGISTERED & Plate already belongs to another customer \\
+409 & SLOT\_OCCUPIED / SLOT\_HAS\_HISTORY & Unsafe slot status change or deletion \\
+429 & RATE\_LIMITED & Too many login/registration attempts \\
+500 & INTERNAL\_ERROR & Unexpected error (details only in the server log) \\
+\bottomrule
+\end{tabularx}
+\caption{Representative error codes}\label{tab:errors}
+\end{table}
+
+\begin{lstlisting}[language=Java, caption={Uniform error handling (excerpt of GlobalExceptionHandler)}]
+@RestControllerAdvice
+public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
+
+    @ExceptionHandler(ApiException.class)
+    public ResponseEntity<Object> handleApi(ApiException ex, WebRequest request) {
+        return build(ex.getStatus(), ex.getCode(), ex.getMessage(), ex.getFieldErrors(), request);
+    }
+
+    /** Database constraint -> safe client error (e.g. two gates racing for one vehicle). */
+    @ExceptionHandler(DataIntegrityViolationException.class)
+    public ResponseEntity<Object> handleIntegrity(DataIntegrityViolationException ex, WebRequest request) {
+        String detail = String.valueOf(rootMessage(ex));
+        for (Map.Entry<String, String[]> e : CONSTRAINTS.entrySet()) {
+            if (detail.contains(e.getKey())) {
+                return build(HttpStatus.CONFLICT, e.getValue()[0], e.getValue()[1], null, request);
+            }
+        }
+        return build(HttpStatus.CONFLICT, "DATA_CONFLICT", "The request conflicts with existing data", null, request);
+    }
+}
+\end{lstlisting}
+
+\section{Collection Framework Usage}
+\begin{table}[H]
+\centering\small
+\begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}p{5.9cm} >{\raggedright\arraybackslash}p{3.0cm} Y}
+\toprule
+\textbf{Collection} & \textbf{Where} & \textbf{Purpose} \\
+\midrule
+\texttt{EnumMap<VehicleType, Integer>} & ParkingService & Counting waiting-list positions separately for each vehicle type \\
+\texttt{HashMap<Long, Integer>} & ParkingService & vehicleId $\rightarrow$ queue position for the picker and customer view \\
+\texttt{HashSet<Long>} & ParkingService & Ids of currently parked vehicles (fast \texttt{contains}) \\
+\texttt{Map} + \texttt{Collectors.toMap} & SlotService & slotId $\rightarrow$ active session, avoiding N+1 queries \\
+\texttt{LinkedHashMap} & GlobalException\-Handler & Ordered constraint-name $\rightarrow$ error-code table; ordered field errors \\
+\texttt{ConcurrentHashMap<String,}\newline\texttt{\ \ Deque<Long>>} & RateLimiter & Thread-safe sliding-window request timestamps per client \\
+\texttt{ArrayDeque<Long>} & RateLimiter & Efficient removal of expired timestamps from the front \\
+\texttt{List}, \texttt{Set.of}, \texttt{Map.of} & throughout & Immutable rule sets (e.g.\ approvable roles), DTO lists, streams \\
+\bottomrule
+\end{tabularx}
+\caption{Java Collection Framework usage}
+\end{table}
+
+\begin{lstlisting}[language=Java, caption={Per-type queue positions using EnumMap (ParkingService)}]
+/** vehicleId -> 1-based position within its type, for vehicles currently waiting. */
+Map<Long, Integer> queuePositions() {
+    Map<VehicleType, Integer> counters = new EnumMap<>(VehicleType.class);
+    Map<Long, Integer> positions = new HashMap<>();
+    for (ParkingQueueEntry q : queueRepo.findAllWaiting()) {        // already ordered by arrival
+        positions.put(q.getVehicle().getId(), counters.merge(q.getVehicleType(), 1, Integer::sum));
+    }
+    return positions;
+}
+\end{lstlisting}
+
+\section{Database Connectivity}
+The backend connects to PostgreSQL through JDBC using Spring Boot's auto-configured HikariCP pool. Connection
+details and secrets are read from environment variables or a git-ignored \texttt{.env} file; the
+application refuses to start without a database password and a valid JWT secret. On start-up, Flyway applies
+any pending migration scripts, so \emph{all tables are created automatically} on an empty database. Hibernate
+then runs with \texttt{ddl-auto=validate}: it checks that the entities match the schema but never alters or
+drops tables.
+
+\begin{lstlisting}[language={}, caption={Database configuration (application.properties, excerpt)}]
+spring.config.import=optional:file:.env[.properties]
+spring.datasource.url=${DB_URL:jdbc:postgresql://localhost:5432/smartpark}
+spring.datasource.username=${DB_USERNAME:postgres}
+spring.datasource.password=${DB_PASSWORD}
+spring.flyway.enabled=true
+spring.flyway.locations=classpath:db/migration
+spring.jpa.hibernate.ddl-auto=validate
+spring.jpa.open-in-view=false
+\end{lstlisting}
+
+\section{Important Code Snippets}
+
+\begin{lstlisting}[language=Java, caption={Locking the first free slot of a type (ParkingSlotRepo)}]
+@Query(value = """
+        SELECT * FROM parking_slots
+        WHERE status = 'AVAILABLE' AND slot_type = :type
+        ORDER BY zone, code
+        LIMIT 1
+        FOR UPDATE SKIP LOCKED""", nativeQuery = true)
+Optional<ParkingSlot> lockFirstAvailable(@Param("type") String type);
+\end{lstlisting}
+
+\begin{lstlisting}[language=Java, caption={Core of the entry decision (ParkingService.enter, simplified)}]
+@Transactional
+public EntryResponse enter(Long operatorId, VehicleEntryRequest req) {
+    Vehicle vehicle = vehicleRepo.findById(req.vehicleId()).orElseThrow(...);
+    VehicleType type = vehicle.getVehicleType();
+    tariffRepo.lockType(type);                                   // per-type mutex
+    if (sessionRepo.existsByVehicleIdAndStatus(vehicle.getId(), SessionStatus.ACTIVE))
+        throw ApiException.conflict("VEHICLE_ALREADY_PARKED", "This vehicle is already parked inside");
+
+    ParkingQueueEntry mine = queueRepo.findByVehicleIdAndStatus(vehicle.getId(), WAITING).orElse(null);
+    List<ParkingQueueEntry> line = waitingOfType(type);
+    if (!line.isEmpty() && (mine == null || !line.get(0).getId().equals(mine.getId()))) {
+        if (mine == null) return EntryResponse.queued(enqueue(operatorId, vehicle, line.size() + 1), "...");
+        throw ApiException.conflict("NOT_YOUR_TURN", "...");
+    }
+    ParkingSlot slot = slotRepo.lockFirstAvailable(type.name()).orElse(null);
+    if (slot == null) return EntryResponse.queued(enqueue(operatorId, vehicle, 1), "All slots are taken.");
+
+    slot.setStatus(SlotStatus.OCCUPIED);
+    ParkingSession session = new ParkingSession();
+    session.setTicketNumber("TKT-" + sessionRepo.nextTicketNumber());
+    /* ... vehicle, slot, entry time, status ACTIVE ... */
+    sessionRepo.saveAndFlush(session);   // partial unique indexes are the final guard
+    return EntryResponse.parked(SessionResponse.from(session, null));
+}
+\end{lstlisting}
+
+\begin{lstlisting}[language=SQL, caption={Database rules: one active ticket per vehicle/slot and a permanent phone number}]
+CREATE UNIQUE INDEX uq_session_active_vehicle ON parking_sessions (vehicle_id) WHERE status = 'ACTIVE';
+CREATE UNIQUE INDEX uq_session_active_slot    ON parking_sessions (slot_id)    WHERE status = 'ACTIVE';
+
+CREATE FUNCTION forbid_user_phone_change() RETURNS trigger AS $$
+BEGIN
+    IF NEW.phone IS DISTINCT FROM OLD.phone THEN
+        RAISE EXCEPTION 'ck_users_phone_immutable: a phone number cannot be changed after registration'
+            USING ERRCODE = '23514';
+    END IF;
+    RETURN NEW;
+END $$ LANGUAGE plpgsql;
+\end{lstlisting}
+
+\begin{lstlisting}[language=Java, caption={Role-based URL rules (SecurityConfig, excerpt)}]
+.authorizeHttpRequests(auth -> auth
+        .requestMatchers(HttpMethod.POST, "/api/auth/register", "/api/auth/login",
+                "/api/auth/admin/bootstrap").permitAll()
+        .requestMatchers(HttpMethod.GET, "/api/auth/registration-status", "/api/health",
+                "/api/public/availability").permitAll()
+        .requestMatchers("/api/admin/**").hasRole("ADMIN")
+        .requestMatchers("/api/parking/**").hasAnyRole("OPERATOR", "ADMIN")
+        .requestMatchers("/api/customers/me", "/api/customers/me/**").hasRole("CUSTOMER")
+        .anyRequest().authenticated())
+.addFilterBefore(jwtFilter, UsernamePasswordAuthenticationFilter.class)
+.addFilterBefore(rateLimitFilter, JWTFilter.class)
+\end{lstlisting}
+
+\begin{lstlisting}[language=JavaScriptX, caption={Frontend API client: token handling and automatic logout on 401 (client.js, excerpt)}]
+if (!res.ok) {
+  // 401 on an authenticated call = missing/expired/revoked token -> log out everywhere.
+  if (res.status === 401 && token) {
+    tokenStore.clear();
+    window.dispatchEvent(new Event(UNAUTHORIZED_EVENT));
+  }
+  throw new ApiError(res.status, data);   // { code, message, fieldErrors }
+}
+\end{lstlisting}
+
+% =====================================================================
+\chapter{Results and Screenshots}
+
+This chapter presents the running application. Screenshots were taken from the system running locally
+(backend on port 8080, frontend on port 5173) with the seeded facility of twelve slots in Blocks A--D.
+
+\section{Main Application Screen}
+The sign-in page is the entry point for all three roles. It also shows live, public slot availability and the
+hourly rate for each vehicle type, read from the unauthenticated \texttt{/api/public/availability} endpoint.
+
+\shot[0.85]{login.png}{Sign-in page with live availability per vehicle type}
+
+After signing in, administrators and operators land on the dashboard. It summarises total, available and
+occupied slots, vehicles inside, the waiting-list size, revenue today and in total, per-type occupancy and
+recent activity.
+
+\shot{admin-dashboard.png}{Administrator dashboard}
+
+\section{Functional Screenshots}
+
+\subsection*{Registration}
+Customers are active immediately. Gate operators also provide an employee ID and shift, and must be
+approved by an administrator before they can sign in. The phone number is permanent once registered.
+
+\shot[0.5]{register-operator.png}{Registration form (gate operator selected)}
+
+\noindent Pending applications appear under \emph{Operator Requests}, where an administrator approves them
+(granting the OPERATOR role) or rejects them with an optional reason that the applicant can read on the
+status-check page.
+
+\subsection*{Customer self-service}
+\shot{customer-home.png}{Customer ``My Parking'' page: vehicles, status and rates}
+
+\noindent Customers add vehicles from this page; a plate is bound to the account permanently. The
+\emph{History} page lists every visit with its slot, duration and payment.
+
+\subsection*{Gate operations}
+\shot{gate-waiting.png}{Entry/Exit: the operator picks a registered vehicle; with the only truck slot taken, PB03CA1345 joins the priority waiting list as \#1}
+\shot{slots.png}{Parking slot map grouped by block (occupied slot shows the plate)}
+\shot{tickets.png}{Tickets currently parked, with Process exit}
+
+\subsection*{Administration}
+\shot{users.png}{User management with suspend/activate}
+
+\noindent Administrators also edit hourly rates per vehicle type on the \emph{Tariffs} page, and review every
+sensitive action (entries, exits, approvals, status and tariff changes) in the \emph{Audit Log}.
+
+\section{Input and Output Demonstrations}
+\begin{table}[H]
+\centering\small
+\begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}p{3.2cm} Y Y}
+\toprule
+\textbf{Scenario} & \textbf{Input} & \textbf{Output} \\
+\midrule
+Ticket issue & Operator selects vehicle \texttt{PB11B0001} (SUV) & Ticket \texttt{TKT-1004}, slot \texttt{B-01} marked occupied \\
+Exit and payment & Exit after under one hour, method Cash, Car rate Rs.\,50/h & 1 billed hour, Rs.\,50.00 recorded, slot freed \\
+Type full & Second truck arrives while the only truck slot is occupied & Vehicle added to waiting list as \#1 (HTTP 202) \\
+Priority & Slot frees up; a newer truck tries to enter & Newer truck queues as \#2; only \#1 can be admitted \\
+Live availability & Any change in slots & Login page and dashboard counts update \\
+\bottomrule
+\end{tabularx}
+\caption{Sample inputs and outputs}
+\end{table}
+
+\shot[0.6]{exit-quote.png}{Exit: server-calculated fee (1 h $\times$ Rs.\,120 truck rate) and payment method}
+\shot{payments.png}{Transactions and payments recorded on exit}
+
+\noindent When the truck in slot D-01 exits, a truck slot becomes free and the \emph{Admit} button for
+PB03CA1345 (\#1 in Figure~\ref{fig:gate-waiting.png}) becomes active. A newer truck arriving at that moment would
+queue behind it as \#2.
+
+\section{Error Handling Demonstrations}
+Every error is returned in the same JSON format and shown to the user as a clear message
+(Table~\ref{tab:errors} lists the codes). Figure~\ref{fig:error-validation.png} shows invalid registration input
+(email, phone and password) rejected by the server's Bean Validation, with each message shown under its field.
+The same mechanism produces clear messages when a ticket is requested for a vehicle that is already parked
+(409 VEHICLE\_ALREADY\_PARKED), when a waiting vehicle tries to skip the queue (409 NOT\_YOUR\_TURN), for a
+wrong password (401) or an operator awaiting approval (403), and when a customer opens an admin page, which
+redirects them away while the API returns 403.
+
+\shot[0.5]{error-validation.png}{Validation errors shown next to each form field (400 VALIDATION\_FAILED)}
+
+% =====================================================================
+\chapter*{References}
+\addcontentsline{toc}{chapter}{References}
+\begin{enumerate}[label={[\arabic*]}, leftmargin=1cm, itemsep=2pt]
+  \item C. Walls, \emph{Spring in Action}, 6th ed. Manning Publications, 2022.
+  \item J. Bloch, \emph{Effective Java}, 3rd ed. Addison-Wesley, 2018.
+  \item R. Elmasri and S. B. Navathe, \emph{Fundamentals of Database Systems}, 7th ed. Pearson, 2016.
+  \item Spring Boot Reference Documentation. \url{https://docs.spring.io/spring-boot/}
+  \item Spring Security Reference. \url{https://docs.spring.io/spring-security/reference/}
+  \item Spring Data JPA Reference. \url{https://docs.spring.io/spring-data/jpa/reference/}
+  \item Flyway Documentation. \url{https://documentation.red-gate.com/flyway}
+  \item PostgreSQL 16 Documentation --- Explicit Locking, Partial Indexes, Triggers. \url{https://www.postgresql.org/docs/16/}
+  \item Oracle, Java SE 21 API Documentation (Collections Framework). \url{https://docs.oracle.com/en/java/javase/21/docs/api/}
+  \item React Documentation. \url{https://react.dev/}
+  \item Vite Guide. \url{https://vite.dev/guide/}
+  \item React Router Documentation. \url{https://reactrouter.com/}
+  \item JJWT (Java JWT) Library. \url{https://github.com/jwtk/jjwt}
+  \item OWASP Top Ten and Authentication Cheat Sheet. \url{https://owasp.org/}
+  \item RFC 7519, JSON Web Token (JWT). \url{https://www.rfc-editor.org/rfc/rfc7519}
+\end{enumerate}
+
+\end{document}
