@@ -1,20 +1,16 @@
 # SmartPark: Parking Management System
 
-The Smart Parking Management System, rebuilt as:
-
-| | Before | Now |
-|---|---|---|
-| Backend | Node.js + Express, raw SQL callbacks | **Spring Boot 4.1 · Java 21 · Spring Security (JWT) · Spring Data JPA** |
-| Database | MySQL, `schema.sql` run by hand | **PostgreSQL. Flyway creates every table automatically on first start** |
-| Frontend | One HTML page + `script.js` | **React 19 + Vite + React Router** |
-| Auth | None (anyone could call every endpoint) | Login, roles, approval workflow, rate limiting, audit log (same model as MediSynth) |
+A role-based parking management system: **Spring Boot 4.1 (Java 21)** REST API with Spring Security (JWT) and
+Spring Data JPA, a **PostgreSQL** database whose tables Flyway creates automatically on first start, and a
+**React 19 + Vite** frontend.
 
 ```
 smartpark/
-├── backend/      Spring Boot API (structure mirrors medisynth-backend)
+├── backend/      Spring Boot API
 │   ├── src/main/java/com/personal/smartpark/
 │   │   ├── DTO/  config/  controller/  exception/  model/  repo/  service/  validation/
-│   └── src/main/resources/db/migration/   V1__initial_schema.sql, V2__seed_facility.sql
+│   └── src/main/resources/db/migration/   V1__initial_schema.sql, V2__seed_facility.sql,
+│                                          V3__vehicle_queue_and_immutable_identity.sql
 └── frontend/     React + Vite app
     └── src/  api/  auth/  components/  hooks/  pages/{auth,staff,admin,customer}/  utils/
 ```
@@ -55,7 +51,7 @@ cp .env.example .env
 ./mvnw spring-boot:run          # Windows: mvnw.cmd spring-boot:run
 ```
 API at <http://localhost:8080>. Health check: `GET /api/health`.
-The app refuses to start without `DB_PASSWORD` and a valid `JWT_SECRET`, as MediSynth does.
+The app refuses to start without `DB_PASSWORD` and a valid `JWT_SECRET`.
 
 ### 1.3 Frontend
 
@@ -118,9 +114,9 @@ The login page shows live, public availability per vehicle type (counts and rate
   (tariffs table, editable by admins) instead of a hard-coded ₹50. The client never sends an amount.
 - **Slot type matching.** Bikes go to bike slots, trucks to truck slots.
 - **No cascade deletes.** Deleting a user used to silently delete their vehicles, tickets and payments. Now, anything
-  with history is kept: slots go out of service, and customers' vehicles are detached instead of deleted.
+  with history is kept: slots go out of service, and used vehicles stay linked to their owner.
 
-**Security (same as MediSynth):** BCrypt (strength 12), stateless HS256 JWT, role and account status reloaded from
+**Security:** BCrypt (strength 12), stateless HS256 JWT, role and account status reloaded from
 the DB on every request (a suspended user is cut off immediately), rate limits on login, register, status check,
 bootstrap and the public endpoint, one-time constant-time-checked admin bootstrap, an approval workflow with a secret
 status reference (only its SHA-256 is stored), DTO-only binding (no mass assignment of role or status), IDOR-safe
@@ -147,14 +143,3 @@ Covers: registration and approval, the bootstrap (wrong secret, once only), role
 tampered tokens, a token's role claim being ignored, IDOR between customers, the entry → quote → exit → payment
 flow, double entry, a full vehicle type, slot type mismatch, **6 concurrent entries for 5 slots**, slot rules,
 tariff changes, plus unit tests for the fee rules, JWT service and password policy.
-
-## 5. Status: please read
-
-- **Frontend:** bundled cleanly, and every screen was rendered in headless Chromium against a mocked API that
-  returns the backend's response shapes (admin, operator and customer flows), with zero console errors.
-  `npm install` was not run here, so do a first `npm run build` yourself.
-- **Database:** both migrations were run against PostgreSQL 16, and the double-parking and exit constraints were
-  checked directly.
-- **Backend:** written to MediSynth's exact pom, structure and security classes, and every file parses. It has
-  **not been compiled or run** here because Maven Central was not reachable from this environment. Run
-  `./mvnw test` first; if anything fails, the likely causes are small API-name differences, as with MediSynth.
