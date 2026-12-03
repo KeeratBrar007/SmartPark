@@ -126,8 +126,7 @@
   \vspace{1.0cm}
   \includegraphics[width=3.2cm]{images/thapar-logo.jpg}\par
   \vspace{1.2cm}
-  \begin{flushleft}
-    {\sffamily\bfseries Submitted By :\par}
+  {\sffamily\bfseries Submitted By :\par}
     \vspace{0.4cm}
     {\sffamily
      \begin{tabular}{@{}l l@{}}
@@ -136,7 +135,6 @@
        1024030793 & Keerat Singh Brar \\
        1024030797 & Simar Arora \\
      \end{tabular}\par}
-  \end{flushleft}
   \vspace{1.0cm}
   {\sffamily\bfseries Computer Science and Engineering Department\\
    Thapar Institute of Engineering and Technology, Patiala\par}
@@ -207,10 +205,9 @@ visit:
 \end{enumerate}
 
 The project is a web application with a clear separation between a REST API (backend) and a browser client
-(frontend). Its backend structure and security model mirror the conventions of the MediSynth hospital
-management backend developed earlier in the course: layered packages (\texttt{controller},
+(frontend). The backend follows a layered package structure (\texttt{controller},
 \texttt{service}, \texttt{repo}, \texttt{model}, \texttt{DTO}, \texttt{config}, \texttt{exception},
-\texttt{validation}), Flyway migrations and stateless JWT security.
+\texttt{validation}) with Flyway migrations and stateless JWT security.
 
 \section{Problem Statement}
 The original version of the project (Node.js + MySQL) exposed several problems that are typical of
