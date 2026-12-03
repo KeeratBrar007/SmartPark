@@ -156,10 +156,8 @@
 
 \textbf{SmartPark} is a full-stack, role-based parking management system that automates how a
 multi-level parking facility admits vehicles, allocates slots, issues tickets, computes parking fees and
-records payments. It began as a course project built with Node.js, Express, MySQL and plain
-HTML/JavaScript, in which any visitor could call every API, operations ran as separate unguarded SQL
-queries, and slot occupancy could be toggled by hand. The system was re-engineered as an enterprise web
-application with a \textbf{Spring Boot 4 (Java 21)} REST backend, a \textbf{PostgreSQL} database whose
+records payments. It is built as an enterprise web application with a \textbf{Spring Boot 4 (Java 21)}
+REST backend, a \textbf{PostgreSQL} database whose
 schema is created and versioned automatically by \textbf{Flyway} on start-up, and a \textbf{React + Vite}
 single-page frontend.
 
@@ -210,26 +208,26 @@ The project is a web application with a clear separation between a REST API (bac
 \texttt{validation}) with Flyway migrations and stateless JWT security.
 
 \section{Problem Statement}
-The original version of the project (Node.js + MySQL) exposed several problems that are typical of
-small systems moving towards production use:
+Many parking facilities still run on paper registers, spreadsheets or simple single-user tools. These
+approaches cause recurring problems:
 
 \begin{itemize}[nosep]
-  \item \textbf{No authentication or authorisation} --- any visitor could create, edit or delete users,
-        vehicles and staff, or read every payment.
-  \item \textbf{No transactions} --- vehicle entry ran four to six independent SQL statements. A failure part-way
-        through left a slot marked occupied with no ticket, or a ticket with no payment.
-  \item \textbf{Race conditions} --- two simultaneous entries could be assigned the same ``first free'' slot.
-  \item \textbf{Inconsistent state} --- staff could flip any slot between free and occupied by clicking it,
-        independently of tickets.
-  \item \textbf{Data loss on delete} --- \texttt{ON DELETE CASCADE} meant deleting a user silently erased the
-        user's vehicles, tickets and payments.
-  \item \textbf{Rigid billing} --- a single hard-coded rate of Rs.\,50/hour regardless of vehicle type.
-  \item \textbf{Returning vehicles failed} --- the plate number was the primary key of the vehicle row that also
-        stored arrival and exit times, so a car could not park a second time.
+  \item \textbf{No visibility} --- staff cannot see at a glance which slots are free, so drivers circle
+        the facility and queues build up at the gate.
+  \item \textbf{Manual, error-prone records} --- vehicle numbers, entry times and fees are written by hand,
+        which leads to mistakes, lost tickets and disputes over charges.
+  \item \textbf{No access control} --- anyone with access to the register or spreadsheet can change or
+        delete records, and there is no record of who did what.
+  \item \textbf{Conflicts at busy times} --- when several gates or attendants work at once, the same slot
+        can be given to two vehicles, or one vehicle can be issued two tickets.
+  \item \textbf{Rigid billing} --- a single flat rate is applied to bikes, cars and trucks alike, and
+        revenue has to be totalled by hand.
+  \item \textbf{No fair handling of a full facility} --- when every slot is taken, there is no ordered way
+        to decide which waiting vehicle gets the next free slot.
 \end{itemize}
 
-The goal was to redesign the system so that it is \emph{secure}, \emph{consistent under concurrent use}
-and \emph{maintainable}, while keeping the familiar user interface.
+The goal of this project is to build a system that is \emph{secure}, \emph{consistent under concurrent use}
+and \emph{easy to operate} for customers, gate staff and administrators.
 
 \section{Objectives of the Project}
 \begin{enumerate}[nosep]
